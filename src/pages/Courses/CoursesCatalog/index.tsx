@@ -1,26 +1,20 @@
-import { useState } from "react";
+import React from 'react'
 
 // Helpers
 import { dateFormat } from "@/helpers/datetime";
 
 // Icons
-import { Pencil, Trash, ChevronDown, Copy } from 'lucide-react'
+import { Edit, Delete, KeyboardArrowDown, ContentCopy, MoreVert }
+from '@mui/icons-material'
 
 // Components
-import { Button } from '@/components/ui/button' // Cannot find module '@/components/ui/button' or its corresponding type declarations.
-import { Badge } from '@/components/ui/badge' // Cannot find module '@/components/ui/button' or its corresponding type declarations.
-import { Card, CardHeader, CardContent } from '@/components/ui/card' // Cannot find module '@/components/ui/button' or its corresponding type declarations.
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu' // Cannot find module '@/components/ui/button' or its corresponding type declarations.
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  
-  TableHead,
-  TableRow,
-  TableCell,
-} from '@/components/ui/table'
+  Button,
+  Card, CardHeader, CardContent,
+  TableContainer, Table, TableHead, TableBody, TableFooter, TableRow, TableCell,
+  Menu, MenuItem, ListItemIcon, Divider,
+}
+  from '@mui/material'
 
 // Interfaces
 interface Course {
@@ -43,7 +37,7 @@ interface Lesson {
 }
 
 export default function CoursesCatalog() {
-  const [courses, setCourse] = useState<Course[]>([
+  const [courses, setCourse] = React.useState<Course[]>([
     {
       cod: 'react-basic',
       name: 'React básico',
@@ -105,88 +99,131 @@ export default function CoursesCatalog() {
       ],
     },
   ]);
-  
+
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const CursoMenuOpened = Boolean(anchorEl);
+  const openCursoMenu = function(event: React.MouseEvent<HTMLElement>) {
+    setAnchorEl(event.currentTarget)
+  }
+  const closeCursoMenu = function() {
+    setAnchorEl(null)
+  }
+
   return (
-    <Card className="text-left">
-      <CardHeader className="text-2xl text-gray-400">
-        Cursos
-      </CardHeader>
-      <CardContent>
-        {!courses.length ? (
-          <>
-            Nenhum curso disponível
-          </>
-        ) : (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>NOME</TableHead>
-                  <TableHead>INÍCIO</TableHead>
-                  <TableHead>AULAS</TableHead>
-                  <TableHead>DURAÇÃO</TableHead>
-                  <TableHead>AÇÕES</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {courses.map(c => (
-                  <TableRow className="align-top" key={c.cod}>
-                    <TableCell className="p-2">{c.name}</TableCell>
-                    <TableCell className="p-2">{dateFormat(c.dtIni)}</TableCell>
-                    <TableCell className="p-2">
-                      {c.lessons.map(l => (
-                        <div className="pt-1 pb-2" key={l.cod}>
-                          <div>
-                            {dateFormat(l.dt)}
-                            , {l.hr}h
-                            &nbsp;({l.duration} hora{l.duration > 1 ? 's' : ''})
-                            - {l.name}
-                          </div>
-                          <div>{l.desc}</div>
-                        </div>
-                      ))}
-                    </TableCell>
-                    <TableCell className="p-2">
-                      {c.duration} hora{c.duration > 1 ? 's' : ''}
-                    </TableCell>
-                    <TableCell className="p-2">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger render={<Button variant="outline" />}>
-                          Ações
-                          <ChevronDown />
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
-                            <Pencil/>
-                            Editar
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem>
-                            <Copy/>
-                            Duplicar
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem>
-                            <Trash/>
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+    <>
+      <Card>
+        <CardHeader title="Cursos"></CardHeader>
+        <CardContent>
+          {!courses.length ? (
+            <>
+              Nenhum curso disponível
+            </>
+          ) : (
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>NOME</TableCell>
+                    <TableCell>INÍCIO</TableCell>
+                    <TableCell>AULAS</TableCell>
+                    <TableCell>DURAÇÃO</TableCell>
+                    <TableCell>AÇÕES</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-              <TableFooter>
-                <TableRow>
-                  <TableHead colSpan={5} className="border-t p-2">Total - {courses.length}</TableHead>
-                </TableRow>
-              </TableFooter>
-            </Table>
-          </>
-        )}
-      </CardContent>
-    </Card>
+                </TableHead>
+                <TableBody>
+                  {courses.map(c => (
+                    <TableRow className="align-top" key={c.cod}>
+                      <TableCell className="p-2">{c.name}</TableCell>
+                      <TableCell className="p-2">{dateFormat(c.dtIni)}</TableCell>
+                      <TableCell className="p-2">
+                        {c.lessons.map(l => (
+                          <div className="pt-1 pb-2" key={l.cod}>
+                            <div>
+                              {dateFormat(l.dt)}
+                              , {l.hr}h
+                              &nbsp;({l.duration} hora{l.duration > 1 ? 's' : ''})
+                              - {l.name}
+                            </div>
+                            <div>{l.desc}</div>
+                          </div>
+                        ))}
+                      </TableCell>
+                      <TableCell className="p-2">
+                        {c.duration} hora{c.duration > 1 ? 's' : ''}
+                      </TableCell>
+                      <TableCell className="p-2">
+                        <Button onClick={openCursoMenu}>
+                          <MoreVert />
+                        </Button>
+                        <Menu
+                          anchorEl={anchorEl}
+                          open={CursoMenuOpened}
+                          onClose={closeCursoMenu}
+                          transitionDuration={100}
+          transformOrigin={{ horizontal: 'center', vertical: 'top' }}
+          anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
+                        >
+                          <MenuItem>
+                            <ListItemIcon>
+                              <Edit color="primary" />
+                            </ListItemIcon>
+                            Editar
+                          </MenuItem>
+                          <MenuItem>
+                            <ListItemIcon>
+                              <ContentCopy color="primary" />
+                            </ListItemIcon>
+                            Duplicar
+                          </MenuItem>
+                          <Divider />
+                          <MenuItem>
+                            <ListItemIcon>
+                              <Delete color="error" />
+                            </ListItemIcon>
+                            Excluir
+                          </MenuItem>
+                        </Menu>
+                        {/*
+                          <DropdownMenu>
+                            <DropdownMenuTrigger render={<Button variant="outline" />}>
+                              Ações
+                              <ChevronDown />
+                            </DropdownMenuTrigger>
+
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem>
+                                <Pencil/>
+                                Editar
+                              </DropdownMenuItem>
+
+                              <DropdownMenuItem>
+                                <Copy/>
+                                Duplicar
+                              </DropdownMenuItem>
+
+                              <DropdownMenuItem>
+                                <Trash/>
+                                Excluir
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        */}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+                <TableFooter>
+                  <TableRow>
+                    <TableCell colSpan={5} className="border-t p-2">Total - {courses.length}</TableCell>
+                  </TableRow>
+                </TableFooter>
+              </Table>
+            </TableContainer>
+          )}
+
+        </CardContent>
+      </Card>
+    </>
   )
 }
 
