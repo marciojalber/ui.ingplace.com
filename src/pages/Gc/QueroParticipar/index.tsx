@@ -1,10 +1,11 @@
+import {MapView, type Position} from "@/components/MapView";
+import {AddressSearch, type AddressResult} from "@/components/AddressSearch";
 import React from 'react'
 
 import {
   Card, CardHeader, CardContent,
-  TextField, Select,
-  type SelectChangeEvent,
-  MenuItem, Grid,
+  TextField, Button,
+  Grid,
   FormControl, RadioGroup, Radio, FormLabel, FormControlLabel,
 } from '@mui/material'
 
@@ -19,7 +20,7 @@ type Sex = 'M' | 'F';
 
 interface GcData {
   name: string;
-  civicState: CivicState | '';
+  civicState: CivicState | null;
   sex: Sex | '';
   birthday: string;
   email: string;
@@ -37,7 +38,7 @@ export default function QueroParticipar() {
   };
   const [gcData, setGcData] = React.useState<GcData>({
     name: '',
-    civicState: '',
+    civicState: null,
     sex: '',
     birthday: '',
     email: '',
@@ -58,6 +59,8 @@ export default function QueroParticipar() {
       <Card>
         <CardHeader title="Quero participar de um GC"></CardHeader>
         <CardContent>
+          <p>Preencha o formulário abaixo e vamos encontrar o GC ideal para você.</p>
+          <br/>
           <form onSubmit={handleSubmit}>
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6}}>
@@ -69,8 +72,8 @@ export default function QueroParticipar() {
                 ></TextField>
               </Grid>
               <Grid size={{ xs: 12, sm: 6}}>
-                <FormControl component="fieldset">
-                  <FormLabel component='legend'>Sexo</FormLabel>
+                <FormControl>
+                  <FormLabel>Sexo</FormLabel>
                   <RadioGroup row name='input-sex' >
                     <FormControlLabel
                       value='M'
@@ -86,28 +89,26 @@ export default function QueroParticipar() {
                 </FormControl>
               </Grid>
               <Grid size={{ xs: 12, sm: 6}}>
-                <Select
-                  value={gcData.civicState}
-                  label="Estado civil"
-                  onChange={(e) => setGcData(prev => ({
-                    ...prev,
-                    civicState: e.target.value as CivicState,
-                  }))}
-                  displayEmpty
-                  fullWidth
-                >
-                  <MenuItem value="">-- Selecione --</MenuItem>
-                  {Object.entries(civicLabels).map(([k, v]) => (
-                    <MenuItem value={k}>{v}</MenuItem>
-                  ))}
-                </Select>
+                <FormControl>
+                  <FormLabel>Sexo</FormLabel>
+                  <RadioGroup row name='input-sex' >
+                    {Object.entries(civicLabels).map(([k, v]) => (
+                      <FormControlLabel
+                        key={k}
+                        value={k}
+                        label={v}
+                        control={<Radio />}
+                        ></FormControlLabel>
+                    ))}
+                  </RadioGroup>
+                </FormControl>
               </Grid>
               <Grid size={{ xs: 12, sm: 6}}>
                 <TextField
                   label="Data de nascimento"
                   type="date"
                   value={gcData.birthday}
-                  onChange={setBirthday}
+                  onChange={(event) => setGcData({...gcData, birthday: event.target.value})}
                   slotProps={{
                     inputLabel: { shrink: true },
                   }}
@@ -131,15 +132,18 @@ export default function QueroParticipar() {
                   autoFocus
                 ></TextField>
               </Grid>
-              <Grid size={{ xs: 12}}>
-                <TextField
-                  value={gcData.address}
-                  label="Endereço"
-                  fullWidth
-                  autoFocus
-                ></TextField>
-              </Grid>
             </Grid>
+            <br/>
+            {/*
+              <TextField
+                value={gcData.address}
+                label="Endereço"
+                fullWidth
+                autoFocus
+              ></TextField>
+            */}
+            <AddressSearch callback={(result: AddressResult) => console.log(result)}/>
+            <MapView />
           </form>
         </CardContent>
       </Card>
