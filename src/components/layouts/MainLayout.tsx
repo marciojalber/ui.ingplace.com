@@ -1,6 +1,6 @@
 import React from 'react'
 import { NavLink, Outlet } from 'react-router'
-import { Menu, HomeRounded, ViewListRounded } from "@mui/icons-material"
+import { Menu, HomeRounded, ViewListRounded, Diversity3Rounded } from "@mui/icons-material"
 import {
   Box, Button, Drawer,
   List, ListItemButton, ListItemIcon,
@@ -25,6 +25,11 @@ export function MainLayout() {
       icon: ViewListRounded,
       path: '/cursos/catalogo',
       pgName: 'Catálogo de Cursos',
+    },
+    {
+      icon: Diversity3Rounded,
+      path: '/gc/quero-participar',
+      pgName: 'Quero participar de um GC',
     },
   ]
   
