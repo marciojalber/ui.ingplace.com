@@ -1,52 +1,68 @@
+import React from 'react'
 import { NavLink, Outlet } from 'react-router'
-// import { Menu, House, NotebookTabs } from "lucide-react"
-import { House, NotebookTabs } from "lucide-react"
-// import * as React from "react"
-// import { useIsMobile } from "@/hooks/use-mobile"
+import { Menu, HomeRounded, ViewListRounded } from "@mui/icons-material"
+import {
+  Box, Button, Drawer,
+  List, ListItemButton, ListItemIcon,
+}
+  from "@mui/material"
 
 type PageMenuItem = {
-  icon: LucideIcon;
+  icon: React.ElementType;
   path: string;
   pgName: string;
 }
 
 export function MainLayout() {
-  // const [open, setOpen] = React.useState(false)
-  // const isMobile = useIsMobile()
+  const [menuNav, setMenuNav] = React.useState<boolean>(false)
   const routes: PageMenuItem[] = [
     {
-      icon: House,
+      icon: HomeRounded,
       path: '/',
       pgName: 'Início',
     },
     {
-      icon: NotebookTabs,
+      icon: ViewListRounded,
       path: '/cursos/catalogo',
       pgName: 'Catálogo de Cursos',
     },
   ]
-
+  
   return (
     <div className="min-h-screen bg-gray-100">
-      <div className="scroll-fade overflow-y-auto p-4">
-        <nav>
-          {routes.map(r => (
-            <div key={r.path}>
-              <NavLink
-                // onClick={() => setOpen(false)}
+      <Button
+        className="ml-3 mt-3"
+        onClick={() => setMenuNav(true)}>
+        <Menu className="mr-2" />
+        Menu
+      </Button>
+      <Drawer
+        anchor="left"
+        open={menuNav}
+        onClose={() => setMenuNav(false)}
+      >
+        <Box sx={{with: 240}}>
+          <List>
+            {routes.map(r => (
+              <ListItemButton
+                key={r.path}
+                component={NavLink}
+                onClick={() => setMenuNav(false)}
                 to={r.path}
-                className={({isActive}) =>
-                  isActive
-                    ? 'flex items-center gap-3 py-2 cursor-pointer font-bold text-primary'
-                    : 'flex items-center gap-3 py-2 cursor-pointertext-muted-foreground'}
+                sx={{'&.active':{
+                  fontWeight: 'bold',
+                  backgroundColor: 'action.selected',
+                }}}
               >
-                <r.icon className="h-5 w-5" />
+                <ListItemIcon>
+                  <r.icon />
+                </ListItemIcon>
                 {r.pgName}
-              </NavLink>
-            </div>
-          ))}
-        </nav>
-      </div>
+              </ListItemButton>
+            ))}
+          </List>
+        </Box>
+      </Drawer>
 
       <main className='p-4'>
         <Outlet/>
@@ -54,12 +70,3 @@ export function MainLayout() {
     </div>
   )
 }
-
-
-
-
-
-
-
-
-// "use client"
