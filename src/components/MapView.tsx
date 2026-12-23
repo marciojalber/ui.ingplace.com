@@ -1,37 +1,42 @@
-import {useState} from 'react';
+// Imports
+import {
+  useEffect,
+} from 'react';
+
 import {
   useMapEvents,
   MapContainer,
   TileLayer,
   Marker,
   Popup,
+  useMap,
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
 
+// Types and interfaces
 export type Position = [number, number];
-
-interface MapClickProps {
-  onMapClick?: (position: Position) => void;
+export interface MapConfig {
+  position: Position;
+  zoom: number;
+}
+interface MapViewProps {
+  config: MapConfig;
 }
 
-/*
-function MapClickHandler({onMapClick}: MapClickProps) {
-  useMapEvents({
-    click(e) {
-      const position: Position = [e.latlng.lat, e.latlng.lng];
-      if (e.originalEvent.altKey) {
-      }
-      onMapClick?.(position);
-    }
-  });
-  
+// Controllers
+function MapController({ config }: MapViewProps) {
+  const map = useMap();
+
+  useEffect(() => {
+    map.flyTo(config.position, config.zoom);
+  }, [map, config.position, config.zoom]);
+
   return null;
 }
-*/
 
-function MapClickHandler({setPosition}: {
-  setPosition: React.Dispatch<React.SetStateAction<Position>>;
+function MapClickHandler({setConfig}: {
+  setConfig: React.Dispatch<React.SetStateAction<MapConfig>>;
 }) {
   useMapEvents({
     click(e) {
@@ -41,7 +46,10 @@ function MapClickHandler({setPosition}: {
       if (keys.altKey) {
         console.log(position);
       } else if (keys.ctrlKey) {
-        setPosition(position)
+        setConfig(prev => ({
+          ...prev,
+          position,
+        }))
       }
     }
   });
@@ -49,17 +57,27 @@ function MapClickHandler({setPosition}: {
   return null;
 }
 
-// export function MapView({onMapClick}: MapClickProps) {
-export function MapView() {
+
+
+// MapComponent
+export function MapView({
+  config,
+  setConfig,
+} :{
+  config: MapConfig;
+  setConfig: React.Dispatch<React.SetStateAction<MapConfig>>;
+}) {
+  /*
   const [position, setPosition] = useState<Position>([
     -12.9988,
     -38.5194,
   ]);
+  */
 
   return (
     <MapContainer
-      center={position}
-      zoom={13}
+      center={config.position}
+      zoom={config.zoom}
       scrollWheelZoom={true}
       style={{ height: "500px", width: "100%" }}
     >
@@ -68,12 +86,12 @@ export function MapView() {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      {/* <MapClickHandler onMapClick={onMapClick} /> */}
-      <MapClickHandler setPosition={setPosition}/>
+      <MapController config={config} />
+      <MapClickHandler setConfig={setConfig} />
 
-      <Marker position={position}>
+      <Marker position={config.position}>
         <Popup>
-          Salvador, Bahia
+          Local selecionado
         </Popup>
       </Marker>
     </MapContainer>

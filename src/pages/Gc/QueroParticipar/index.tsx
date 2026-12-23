@@ -1,4 +1,4 @@
-import {MapView, type Position} from "@/components/MapView";
+import {MapView, type MapConfig} from "@/components/MapView";
 import {AddressSearch, type AddressResult} from "@/components/AddressSearch";
 import React from 'react'
 
@@ -53,6 +53,11 @@ export default function QueroParticipar() {
   function handleSubmit() {
 
   }
+
+  const [mapConfig, setMapConfig] = React.useState<MapConfig>({
+    position: [-12.9988, -38.5194],
+    zoom: 13,
+  });
 
   return (
     <>
@@ -142,8 +147,22 @@ export default function QueroParticipar() {
                 autoFocus
               ></TextField>
             */}
-            <AddressSearch callback={(result: AddressResult) => console.log(result)}/>
-            <MapView />
+            <AddressSearch
+              callback={(res: AddressResult) => {
+                console.log(res)
+                setMapConfig((prev: MapConfig) => ({
+                  ...prev,
+                  position: [
+                    res.lat,
+                    res.lon,
+                  ],
+                }))
+              }}
+              />
+            <MapView
+              config={mapConfig}
+              setConfig={setMapConfig}
+              />
           </form>
         </CardContent>
       </Card>
